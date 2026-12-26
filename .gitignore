@@ -1,0 +1,7 @@
+/isodistance
+
+/docs-book/book/
+/docs-book/.quarto/
+__pycache__/
+/docs-book/_extensions/dontreadthisline/genesis-book/
+/docs-book/_extensions/dontreadthisline/paper-book/

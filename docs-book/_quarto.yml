@@ -1,0 +1,26 @@
+project:
+  type: book
+  output-dir: book
+  resources: [resources, landing.html]
+book:
+  title: "骑到第三公里"
+  subtitle: "isodistance · 骑行路网的等距点"
+  description: "从环路和单行道出发，推导等距点的判定条件，比较圆周选点、共享最短路树和限距搜索。"
+  page-navigation: true
+  chapters:
+    - index.qmd
+    - 01-graph.qmd
+    - 02-cut.qmd
+    - 03-radial.qmd
+    - 04-shared.qmd
+    - 05-full.qmd
+    - 06-bucket.qmd
+    - 07-measure.qmd
+    - 08-api.qmd
+format:
+  indigo-atlas-html:
+    code-copy: true
+    include-in-header: [back-to-landing.html, theme-override.html]
+    html-math-method:
+      method: katex
+      url: "resources/libs/katex/"

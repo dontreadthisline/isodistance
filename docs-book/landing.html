@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>骑到第三公里 · isodistance</title>
+<meta name="description" content="从一条双向路出发，推导四种骑行等距算法。">
+<style>
+:root {
+  --ink: #1c2b2d; --dim: #5f7072; --faint: #9aa8a9;
+  --accent: #0e6b5c; --accent-deep: #0a5246; --signal: #c2410c;
+  --panel: #eef4f2; --border: rgba(14,107,92,.18);
+  --paper: #faf9f6;
+  --serif: "Noto Serif SC","Songti SC","STSong",Georgia,serif;
+  --kai: "Kaiti SC","STKaiti",KaiTi,"Xingkai SC",serif;
+  --sans: -apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+  --mono: ui-monospace,"SF Mono",Menlo,monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.9; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 28px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-deep); }
+
+/* ---------- nav ---------- */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  background: rgba(250,249,246,.93); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border); }
+nav .bar { max-width: 1000px; margin: 0 auto; padding: 12px 28px;
+  display: flex; align-items: baseline; gap: 18px; }
+nav .brand { font-family: var(--kai); font-size: 21px; color: var(--ink); }
+nav .brand b { color: var(--accent); font-weight: 600; }
+nav .links { margin-left: auto; display: flex; gap: 22px; font-size: 13.5px; }
+nav .links a { color: var(--dim); }
+nav .links a:hover { color: var(--accent); }
+
+/* ---------- hero ---------- */
+.screen { min-height: 100vh; display: flex; flex-direction: column;
+  justify-content: center; padding: 96px 0 56px; position: relative; }
+.hero { text-align: center; position: relative; }
+.cellfield { position: absolute; inset: 0; pointer-events: none; opacity: .55; }
+.hero .kicker { font: 500 13.5px var(--mono); color: var(--accent);
+  letter-spacing: 4px; margin-bottom: 26px; }
+.hero h1 { font-family: var(--kai); font-weight: 500; font-size: 64px;
+  line-height: 1.25; letter-spacing: 2px; }
+.hero h1 .fade { color: var(--faint); }
+.hero .sub { margin: 22px auto 0; font-size: 18.5px; color: var(--dim);
+  max-width: 640px; }
+.hero .thesis { margin: 44px auto 0; max-width: 720px;
+  font-family: var(--serif); font-size: 17.5px; line-height: 2.2;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  padding: 26px 14px; text-align: left; }
+.hero .thesis b { color: var(--accent); font-weight: 600; }
+.hero .thesis .mark { color: var(--signal); font-weight: 600; }
+.hero .cta { margin-top: 68px; display: flex; gap: 16px 40px;
+  justify-content: center; align-items: baseline; flex-wrap: wrap; }
+.cta-link { font-family: var(--serif); font-style: italic; font-size: 18px;
+  color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 2px;
+  transition: border-color .2s, color .2s; }
+.cta-link:hover { border-bottom-color: transparent; color: var(--accent-deep); }
+.cta-link .arr { font-style: normal; font-family: var(--mono);
+  font-size: 14px; margin-left: 5px; color: var(--accent); }
+
+/* ---------- 洞见屏：三列 ---------- */
+.insight { padding: 110px 0; }
+.insight h2, .chapters h2 { font-family: var(--serif); font-size: 33px;
+  font-weight: 600; text-align: center; margin-bottom: 14px; }
+.insight .lead, .chapters .lead { text-align: center; color: var(--dim);
+  font-size: 15.5px; margin-bottom: 52px; }
+.trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
+.paradigm { padding: 36px 30px; border-top: 1px solid var(--border); }
+.paradigm + .paradigm { border-left: 1px solid var(--border); }
+.paradigm .n { font: 600 12.5px var(--mono); color: var(--signal);
+  letter-spacing: 2px; }
+.paradigm .t { font-family: var(--serif); font-size: 21.5px; font-weight: 600;
+  margin: 8px 0 6px; }
+.paradigm .s { color: var(--dim); font-size: 14px; margin-bottom: 22px; }
+.paradigm .v { display: flex; align-items: center; justify-content: center;
+  min-height: 185px; }
+@media (max-width: 900px) {
+  .trio { grid-template-columns: 1fr; }
+  .paradigm + .paradigm { border-left: none; }
+  .hero h1 { font-size: 44px; }
+}
+
+/* ---------- 章节屏 ---------- */
+.chapters { padding: 110px 0 90px; }
+.route { margin: 0 auto; width: 100%; max-width: 780px; display: block; }
+.chap-list { max-width: 720px; margin: 30px auto 0; }
+.chap { display: flex; align-items: baseline; gap: 20px;
+  padding: 15px 10px; border-bottom: 1px solid var(--border);
+  transition: background .18s, padding-left .18s; }
+.chap:hover { background: var(--panel); padding-left: 22px; }
+.chap .no { font: 600 13px var(--mono); color: var(--signal);
+  letter-spacing: 1.5px; min-width: 54px; }
+.chap .t { font-family: var(--serif); font-size: 19px; font-weight: 600; }
+.chap .d { margin-left: auto; color: var(--faint); font-size: 13px;
+  text-align: right; }
+.chap a { color: inherit; display: flex; gap: 20px; align-items: baseline;
+  width: 100%; }
+
+/* ---------- footer ---------- */
+footer { border-top: 1px solid var(--border); padding: 34px 0 46px; }
+footer .wrap { display: flex; gap: 26px; flex-wrap: wrap; font-size: 13.5px;
+  color: var(--dim); }
+footer .sp { margin-left: auto; font-family: var(--kai); color: var(--faint); }
+
+/* ---------- svg 公共 ---------- */
+.cell { stroke: var(--accent); stroke-width: 1.1; fill: none; }
+.cell.hit { fill: rgba(14,107,92,.10); }
+.node { fill: #fff; stroke: var(--accent); stroke-width: 1.5; }
+.node.hot { fill: var(--signal); stroke: var(--signal); }
+.qdisk { fill: none; stroke: var(--dim); stroke-width: 1.2;
+  stroke-dasharray: 3 3; }
+.coarse { stroke: var(--signal); stroke-width: 1.4; fill: rgba(194,65,12,.05);
+  stroke-dasharray: 5 3; }
+.flow-label { font: 500 12px var(--mono); fill: var(--dim); }
+
+/* 入场动画 */
+.rise { opacity: 0; transform: translateY(18px);
+  transition: opacity .7s ease, transform .7s ease; }
+.on .rise { opacity: 1; transform: none; }
+.on .rise.d1 { transition-delay: .12s; }
+.on .rise.d2 { transition-delay: .24s; }
+@media(max-width:620px){.chap .d,nav .links a:last-child{display:none}.chap{gap:8px}.chap .t{font-size:16px}.hero .cta{margin-top:28px}.hero .thesis{margin-top:20px}.chapters{padding:55px 20px}.screen{padding-top:78px}}
+</style>
+</head>
+<body>
+<nav><div class="bar"><a class="brand" href="./">骑到<b>第三公里</b></a><div class="links"><a href="book.html">设计之书</a><a href="#chapters">目录</a><a href="https://github.com/dontreadthisline/isodistance">源码</a></div></div></nav>
+<section class="screen"><div class="wrap hero">
+<div class="kicker">BIKE · ISO · DISTANCE</div>
+<h1>骑到<span class="fade">第</span>三公里</h1>
+<p class="sub">沿着路网，寻找离起点同样远的地方</p>
+<svg viewBox="0 0 620 150" role="img" aria-label="从一个起点出发，三条骑行路线在不同位置达到相同里程" style="width:100%;max-width:620px;display:block;margin:22px auto 0">
+<g fill="none" stroke="#0e6b5c" stroke-opacity=".2" stroke-width="1.4"><path d="M18 43H602M18 80H602M18 117H602M66 5V140M154 5V140M246 5V140M334 5V140M426 5V140M514 5V140M574 5V140"/></g>
+<path d="M255 -5Q250 55 298 88T335 155" fill="none" stroke="#c3dddf" stroke-width="17"/>
+<g fill="none" stroke="#0e6b5c" stroke-width="2.6" stroke-linejoin="round"><path d="M246 80H154V43H66V66M246 80H426V20M246 80V117H449"/></g>
+<circle cx="246" cy="80" r="6" fill="#0e6b5c"/><g fill="#c2410c"><circle cx="66" cy="66" r="5"/><circle cx="426" cy="20" r="5"/><circle cx="449" cy="117" r="5"/></g>
+<g class="flow-label"><text x="202" y="70">起点</text><text x="78" y="69">3 km</text><text x="438" y="24">3 km</text><text x="459" y="109">3 km</text></g></svg>
+<div class="thesis">到河对岸的面包店，骑满<b>三公里</b>时会停在哪里？换个问法，从家出发，哪些地方最少要骑<span class="mark">三公里</span>才能到？沿一条路线可以回答前一个问题。要回答后一个，还得看看岔路、单行道和另一座桥。</div>
+<div class="cta"><a class="cta-link" href="book.html">读设计之书 <span class="arr">→</span></a><a class="cta-link" href="07-measure.html">比较四种算法 <span class="arr">→</span></a><a class="cta-link" href="08-api.html">查接口 <span class="arr">→</span></a></div>
+</div></section><section class="chapters wrap" id="chapters"><h2>骑行等距的八个问题</h2><p class="lead">isodistance · OpenStreetMap 骑行路网</p><div class="chap-list"><a href="01-graph.html"><div class="chap"><span class="no">第 1 章</span><span class="t">路口、折线与单行道</span><span class="d">有向图与折线</span></div></a>
+<a href="02-cut.html"><div class="chap"><span class="no">第 2 章</span><span class="t">两头都能进的路</span><span class="d">反向校验</span></div></a>
+<a href="03-radial.html"><div class="chap"><span class="no">第 3 章</span><span class="t">沿着 72 个方向出发</span><span class="d">逐点 A*</span></div></a>
+<a href="04-shared.html"><div class="chap"><span class="no">第 4 章</span><span class="t">把一次搜索留给下一个目标</span><span class="d">增量 Dijkstra</span></div></a>
+<a href="05-full.html"><div class="chap"><span class="no">第 5 章</span><span class="t">搜索到哪一步可以停</span><span class="d">限距搜索与缓冲区</span></div></a>
+<a href="06-bucket.html"><div class="chap"><span class="no">第 6 章</span><span class="t">把里程表分成一格一格</span><span class="d">分桶优先队列</span></div></a>
+<a href="07-measure.html"><div class="chap"><span class="no">第 7 章</span><span class="t">同一张路网，四份答案</span><span class="d">覆盖与误差</span></div></a>
+<a href="08-api.html"><div class="chap"><span class="no">第 8 章</span><span class="t">从一个坐标读出结果</span><span class="d">GeoJSON 接口</span></div></a>
+</div></section><footer><div class="wrap"><a href="../map/">返回地图</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><span class="sp">骑到第三公里</span></div></footer></body></html>
