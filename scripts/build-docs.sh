@@ -67,9 +67,12 @@ if [ "$cdn" -ne 0 ]; then
 fi
 echo "零外网 CDN 引用 ✓"
 
-if [ -f book/resources/libs/katex/katex.min.js ]; then
-  echo "katex 随书打包 ✓"
-else
-  echo "警告: 未发现随书 katex（数学公式将无法离线渲染）" >&2
-fi
+for file in katex.min.js katex.min.css LICENSE.txt fonts/OFL.txt; do
+  asset="resources/libs/katex/$file"
+  if [ ! -s "$asset" ] || ! cmp -s "$asset" "book/$asset"; then
+    echo "错误: 随书资源缺失或与源文件不符: $asset" >&2
+    exit 1
+  fi
+done
+echo "KaTeX 和许可声明随书打包 ✓"
 echo "构建完成: docs-book/book/index.html"
