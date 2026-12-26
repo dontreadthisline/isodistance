@@ -1,4 +1,6 @@
-# 并行 A* 骑行等距线性能报告
+# 历史对照 · 按扇区并行搜索
+
+本报告记录当时的分组方案。当前服务已移除 `-sectors`，公开仓库不含旧版提交。另见[早期截断实验](previous.md)。要比较当前四种算法，请按[复现步骤](README.md#复现)运行 `TestCompareAlgorithms`。
 
 2026-12-26，使用中国 OSM 路网、北京起点 (116.42, 39.93) 和 5° 采样。报告 HTTP 请求延迟中位数，单位毫秒。各进程通过本机回环地址直接访问，预热两次后轮流发请求，同时仅有一次查询。包含响应传输和 JSON 编码，不含程序启动、客户端解码、前端防抖和绘图。未缓存查询结果。每次检查全部响应内容，仅排除 `metadata.elapsed_ms`。
 
@@ -38,7 +40,7 @@ Intel Core Ultra 7 265K，20 个物理核心、20 个逻辑线程，Go 1.27.5，
 
 ## 4. SUSE 验收
 
-在 测试机（Intel Core m3-6Y30，2 核 4 线程），用旧服务 8500 和临时 A* 服务 8502 交替查询。新旧两版均使用两个 worker。共 112 次计时请求。原始文件含每次 HTTP 延迟、服务器计时、截点总数。SUSE 已切换，8500 目前运行 A*，8502 已关闭。
+在测试机（Intel Core m3-6Y30，2 核 4 线程），用旧服务 8500 和临时 A* 服务 8502 交替查询。新旧两版均使用两个 worker。共 112 次计时请求。原始文件含每次 HTTP 延迟、服务器计时、截点总数。
 
 | 地点和坐标 | 各档每组次数 | 3 公里，旧 → 新 | 50 公里，旧 → 新 |
 |---|---:|---:|---:|
@@ -46,22 +48,4 @@ Intel Core Ultra 7 265K，20 个物理核心、20 个逻辑线程，Go 1.27.5，
 | [上海 121.48, 31.23](astar-shanghai.csv) | 5 | 13.37 → 11.87 | 313.49 → 223.68 |
 | [深圳 114.05, 22.54](astar-shenzhen.csv) | 5 | 12.61 → 11.10 | 235.29 → 156.87 |
 
-北京 10 公里从 47.73 降至 31.82 毫秒。切换后从本机通过 5173 地图入口 测 5 次取中位数，含代理和局域网传输，3、10、50 公里分别为 26.80、49.79、291.27 毫秒。北京 3 公里的 181 个截点与独立 Python 校验程序比较，双向最大最近邻距离约 0.0067 米。
-
-## 5. 本地复现
-
-在仓库根目录运行。脚本使用临时回环端口，退出后关闭测试进程。脚本会同时启动多个服务实例，适合在本地开发机运行。旧版本的 SUSE 测量见[历史报告](previous.md)。
-
-```bash
-export OSR_DATA="$PWD/../../data/osr-extract"
-old=$(mktemp -d)
-git archive 708c834 | tar -x -C "$old"
-(cd "$old" && CGO_ENABLED=0 go build -trimpath -o old .)
-CGO_ENABLED=0 go build -trimpath -o isodistance .
-BINARY="$old/old" bash tools/local_scaling.sh old.csv
-bash tools/compare_astar.sh "$old/old" ./isodistance astar.csv
-FIXED_SECTORS=8 bash tools/compare_astar.sh "$old/old" ./isodistance fixed.csv
-go test -race -count=1 ./...
-(cd "$old" && go test -run '^$' -bench '^BenchmarkWorkers$/^50000m$/^1$' -benchtime=40x -cpuprofile serial.cpu -o serial.test)
-go tool pprof -top -cum -relative_percentages -focus='isodistance.*\.run$' "$old/serial.test" "$old/serial.cpu"
-```
+北京 10 公里从 47.73 降至 31.82 毫秒。切换后从本机通过地图入口测 5 次取中位数，含代理和局域网传输，3、10、50 公里分别为 26.80、49.79、291.27 毫秒。北京 3 公里的 181 个截点与独立 Python 校验程序比较，双向最大最近邻距离约 0.0067 米。

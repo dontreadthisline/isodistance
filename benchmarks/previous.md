@@ -1,8 +1,8 @@
 # 历史性能对照（截至 708c834）
 
-当前版本见[并行 A* 性能报告](README.md)。
+这组测量仅供历史对照。公开仓库不含当时的可执行文件或提交。要比较当前四种算法，请按[复现步骤](README.md#复现)运行 `TestCompareAlgorithms`。
 
-2026-12-26 在 SUSE 主机 测试机（Intel Core m3-6Y30，2 核 4 线程，7.7 GiB 内存）使用相同的中国 OSM 路网、5° 采样，比较旧版 `3e49d40` 和新版的两种执行配置。没有使用查询结果缓存。
+2026-12-26 在 SUSE 测试机（Intel Core m3-6Y30，2 核 4 线程，7.7 GiB 内存）使用相同的中国 OSM 路网、5° 采样，比较旧版 `3e49d40` 和新版的两种执行配置。没有使用查询结果缓存。
 
 ## 后端 HTTP 延迟
 
@@ -29,36 +29,4 @@
 
 ## 发布后复测
 
-通过局域网访问 地图平台 的 `POST /api/isodistance`，含 Vite 代理和传输，仍不含前端防抖及绘图。在北京同一起点每档预热 1 次后测 5 次。500 米、3 公里、10 公里、50 公里的中位耗时分别为 8.98、32.04、60.89、469.82 毫秒。这组额外复测只用于确认正式入口工作正常。
-
-## 如何复测
-
-[脚本](../tools/benchmark.py)只依赖 Python 3 标准库。测试时旧版、串行版、并行版对应 8500、8501、8502。上线后 8500 已更新，不能再把当前 8500 当作旧版。若需对照，使用独立的三个空闲端口，在同一机器上分别启动旧版和两个新版。以下命令假设当前目录为 SUSE 的 `~/projects/map/releases/bike-v1/`，旧版备份和测试脚本已保留。
-
-```bash
-(
-  set -eu
-  data="$HOME/projects/map/data/osr-extract"
-  ./isodistance-before-parallel -data "$data" -listen 127.0.0.1:8510 &
-  old=$!
-  ./isodistance-708c834 -data "$data" -listen 127.0.0.1:8511 -workers 1 &
-  serial=$!
-  ./isodistance-708c834 -data "$data" -listen 127.0.0.1:8512 -workers 2 &
-  parallel=$!
-  trap 'kill "$old" "$serial" "$parallel" 2>/dev/null || true' EXIT
-  for port in 8510 8511 8512; do
-    curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/api/isodistance/health"
-  done
-  python3 benchmark.py --ports 8510 8511 8512 --output rerun-beijing.csv
-  python3 benchmark.py --ports 8510 8511 8512 --origin 121.48 31.23 --rounds 10 --distances 3000 50000 --output rerun-shanghai.csv
-  python3 benchmark.py --ports 8510 8511 8512 --origin 114.05 22.54 --rounds 10 --distances 3000 50000 --output rerun-shenzhen.csv
-)
-```
-
-在本地仓库还可运行阶段基准与并发一致性测试。阶段基准中的 search 包含截断和画入栅格，angles 包含边界筛选、去重和角度采样，rings 为轮廓追踪。
-
-```bash
-export OSR_DATA=../../data/osr-extract
-go test -race -count=1 ./...
-go test -run '^$' -bench='Stages|Workers' -benchmem
-```
+通过局域网访问地图平台的 `POST /api/isodistance`，含 Vite 代理和传输，仍不含前端防抖及绘图。在北京同一起点每档预热 1 次后测 5 次。500 米、3 公里、10 公里、50 公里的中位耗时分别为 8.98、32.04、60.89、469.82 毫秒。这组额外复测只用于确认正式入口工作正常。

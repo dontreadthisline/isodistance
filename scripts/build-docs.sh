@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # build-docs.sh — isodistance 设计之书构建 (quarto + 本地 katex)
-# 验证项: 页面数、零外网 CDN 引用
+# 验证项: 搜索目标、页面数、零外网 CDN 引用
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,9 +18,38 @@ cd docs-book
 # 置换后访问 / 即落地页，书从 book.html 进入。
 mv book/index.html book/book.html
 mv book/landing.html book/index.html
-for f in book/*.html; do
-  perl -pi -e 's|href="\./index\.html"|href="./book.html"|g; s|href="index\.html"|href="book.html"|g' "$f"
-done
+python3 - <<'PY'
+import json
+import re
+from pathlib import Path
+from urllib.parse import unquote
+
+root = Path("book")
+pages = {}
+for path in root.glob("*.html"):
+    html = path.read_text(encoding="utf-8")
+    # 只改 Quarto 生成的链接。侧栏返回落地页的脚本仍指向 index.html。
+    html = re.sub(r'href="(\./)?index\.html(?=["#])', r'href="\1book.html', html)
+    path.write_text(html, encoding="utf-8")
+    pages[path.name] = set(re.findall(r'\bid="([^"]+)"', html))
+
+index = root / "search.json"
+items = json.loads(index.read_text(encoding="utf-8"))
+for item in items:
+    for key in ("href", "objectID"):
+        name, sep, fragment = item[key].partition("#")
+        if name in ("index.html", "./index.html"):
+            item[key] = "book.html" + sep + fragment
+    name, _, fragment = item["href"].partition("#")
+    name = name.removeprefix("./")
+    if name not in pages or (fragment and unquote(fragment) not in pages[name]):
+        raise SystemExit(f"无效的搜索目标: {item['href']}")
+
+if not any(item["href"] == "book.html" for item in items):
+    raise SystemExit("搜索索引缺少序言")
+index.write_text(json.dumps(items, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print(f"搜索索引: {len(items)} 条目标均有效 ✓")
+PY
 
 # ---- 产物验证 ---------------------------------------------------------------
 # 注意: grep 无匹配返回 1，在 pipefail 下会静默杀掉脚本——必须 || true 兜住返回码

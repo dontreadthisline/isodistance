@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Run from repos/isodistance. Each process serves the same mmap files.
+# Historical experiment only. Requires archived binaries not included in this repository.
 set -euo pipefail
-binary=${BINARY:?Set BINARY to the 708c834 executable}
+binary=${BINARY:?Set BINARY to the historical executable}
 data=${OSR_DATA:-../../data/osr-extract}
 pids=()
 ports=()

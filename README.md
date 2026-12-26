@@ -2,20 +2,21 @@
 
 给定 WGS84 起点和 0–50,000 米的距离，返回沿 OpenStreetMap 骑行路网达到指定**最短路程**的位置，可选返回道路缓冲区。只依赖 Go 标准库。当前部署使用 Linux x86-64、Go 1.22+ 和 py-osr 格式 v1 的中国路网。
 
-[阅读《骑到第三公里》](https://dontreadthisline.github.io/isodistance/) · [实验记录](benchmarks/README.md) · [路网抽取程序](https://github.com/dontreadthisline/py-osr)
+[阅读《骑到第三公里》](https://dontreadthisline.github.io/isodistance/) · [四种算法推导](docs/bike-isodistance-algorithms.md) · [实验记录](benchmarks/README.md) · [路网抽取程序](https://github.com/dontreadthisline/py-osr)
 
 ## 运行
 
-在仓库根目录执行，数据目录可按实际位置调整。服务以只读方式 mmap 现有数组，数据目录可通过参数更换。数据属于 © OpenStreetMap contributors，遵循 [ODbL](https://www.openstreetmap.org/copyright)。
+在仓库根目录执行。先用 `export OSR_DATA=...` 指定 py-osr 抽取目录，服务会以只读方式映射其中的数组。数据属于 © OpenStreetMap contributors，遵循 [ODbL](https://www.openstreetmap.org/copyright)。
 
 ```bash
 go test ./...
-OSR_DATA=../../data/osr-extract go test -count=1 -v ./...
+: "${OSR_DATA:?请设置路网抽取目录}"
+go test -count=1 -v ./...
 CGO_ENABLED=0 go build -trimpath -o isodistance .
-./isodistance -data ../../data/osr-extract -listen 127.0.0.1:8500
+./isodistance -data "$OSR_DATA" -listen 127.0.0.1:8500
 ```
 
-如果只有原始 PBF，在相邻的 py-osr 仓库使用 `uv run py-osr extract -i ../../data/china-latest.osm.pbf -o ../../data/osr-next --shards 6` 生成新目录。仅使用可信、同批次的 C 顺序、小端 NPY v1 数组。切换数据时重启进程，勿原地改写正在映射的文件。
+如果只有原始 PBF，把 `PBF` 设为源文件的绝对路径，`OSR_DATA` 设为新的绝对路径。在 py-osr 仓库执行 `uv run py-osr extract -i "$PBF" -o "$OSR_DATA" --shards 6` 生成数据。仅使用可信、同批次的 C 顺序、小端 NPY v1 数组。切换数据时重启进程，勿原地改写正在映射的文件。
 
 ## HTTP
 
@@ -25,7 +26,7 @@ CGO_ENABLED=0 go build -trimpath -o isodistance .
 base=http://127.0.0.1:8500
 curl -fsS "$base/api/isodistance/health"
 curl -fsS "$base/api/isodistance" -H 'Content-Type: application/json' \
-  -d '{"lng":116.42,"lat":39.93,"distance_m":3000,"angle_deg":5}' > /tmp/bike.geojson
+  -d '{"lng":116.42,"lat":39.93,"distance_m":3000,"angle_deg":5}'
 ```
 
 `POST /api/isodistance` 必填 `lng`、`lat`、`distance_m`。可选 `angle_deg` 为 1–45 度，默认 5。响应是 GeoJSON FeatureCollection，坐标顺序为经度、纬度。用 `properties.kind` 区分下列要素。
@@ -93,8 +94,12 @@ HTTP 参数 `algorithm` 和地图上的计算方法一一对应。详见[实测�
 [Python 参考实现](tools/check_boundary.py)依赖 NumPy，复用接口给出的吸附起点，在局部包围盒内逐点展开全部折线，用独立的邻接表和优先队列重算最短距离，再比较两个截点集合的双向最大最近邻距离。仅用于 1–5,000 米的小区域回归，不校验起点选择和示意面。
 
 ```bash
-"$(realpath ../py-osr/.venv)/bin/python" tools/check_boundary.py \
+python3 tools/check_boundary.py --data "$OSR_DATA" \
   --url http://127.0.0.1:8500/api/isodistance --origin 116.42 39.93 --meters 3000
 ```
 
 在上表三个起点及北京 (116.397, 39.909) 各查 500、3,000、5,000 米，12 组点数均相同，最大坐标差约 0.0073 米。两种实现共享同一份 OSM 数据，这一数字仅衡量计算结果的一致性。
+
+## 构建设计之书
+
+安装 Quarto 和 Python 3.9 或更高版本后，从仓库根目录运行 `./scripts/build-docs.sh`。用 `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs-book/book` 预览。打开[落地页](http://127.0.0.1:8000/)后点击“读设计之书”进入序言。

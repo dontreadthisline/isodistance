@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# From repos/isodistance, pass paths to the 708c834 and new binaries.
+# Historical experiment only. Requires archived binaries not included in this repository.
 set -euo pipefail
 data=${OSR_DATA:-../../data/osr-extract}
 pids=()

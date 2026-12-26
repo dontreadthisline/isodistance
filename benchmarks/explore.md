@@ -16,7 +16,7 @@
 
 ## 实验设计
 
-2026-12-26 在 Intel Core Ultra 7 265K、Linux amd64、Go 1.27.5 上测量，固定 GOMAXPROCS=20。程序基于 ebbd606。使用本机 py-osr v1 中国 OSM 骑行抽取，8,663,953 条 way，12,138,237 个路由节点，编译为 26,633,274 条有向弧。manifest.json 的 SHA-256 为 `b2689327d320742ce665701a117c6c46e8bf1a0a9a49d2c93cfbed30be265690`，仅标识清单。数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。
+2026-12-26 在 Intel Core Ultra 7 265K、Linux amd64、Go 1.27.5 上测量，固定 GOMAXPROCS=20。历史测量批次标识为 ebbd606。使用本机 py-osr v1 中国 OSM 骑行抽取，8,663,953 条 way，12,138,237 个路由节点，编译为 26,633,274 条有向弧。manifest.json 的 SHA-256 为 `b2689327d320742ce665701a117c6c46e8bf1a0a9a49d2c93cfbed30be265690`，仅标识清单。数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。
 
 | 城市 | 城区起点（经度，纬度） | 外围起点（经度，纬度） |
 | --- | --- | --- |
@@ -53,15 +53,15 @@
 
 ## 复现
 
-在 repos/isodistance 目录执行，保留归档数据时先在临时副本中复现。两个测试依次运行。汇总脚本检查配置组合、重复行和每组中位数。
+先按[运行说明](../README.md#运行)导出 `OSR_DATA`。下列命令会改写实验表格，建议在临时副本的仓库根目录执行。两个测试依次运行。汇总脚本检查配置组合、重复行和每组中位数。
 
 ```bash
 set -euo pipefail
-export GOCACHE=/tmp/map-explore-gocache GOMAXPROCS=20
+: "${OSR_DATA:?请设置路网抽取目录}"
 go test -race -count=1 ./...
-EXPLORE_OSM=../../data/osr-extract go test -timeout 30m -count=1 -run '^TestExploreOSM$' -v \
+EXPLORE_OSM="$OSR_DATA" go test -timeout 30m -count=1 -run '^TestExploreOSM$' -v \
   | sed -n 's/^CSV,//p' > benchmarks/explore.csv
-POINTS_OSM=../../data/osr-extract go test -timeout 10m -count=1 -run '^TestPointsOnlyOSM$' -v \
+POINTS_OSM="$OSR_DATA" go test -timeout 10m -count=1 -run '^TestPointsOnlyOSM$' -v \
   | sed -n 's/^CSV,//p' > benchmarks/points.csv
 python3 tools/summarize_explore.py > benchmarks/explore-tables.md
 ```

@@ -38,13 +38,13 @@ Intel Core Ultra 7 265K。目标间隔 5°，每轮最多 4 个工作协程，�
 
 ## 复现
 
-在 repos/isodistance 下执行。第一条复现本地表，第二条比较已启动服务的 HTTP 耗时。
+按[运行说明](../README.md#运行)导出 `OSR_DATA`，在仓库根目录执行第一条命令，比较三城九组查询。输出的 `DATA` 行可与 [algorithms.csv](algorithms.csv) 逐项对照。路网快照影响点数和覆盖率，CPU 配额及并行度影响计时。第二条命令需要已启动的当前服务，只比较四种算法的 HTTP 耗时。
 
 ```bash
-COMPARE_OSM=../../data/osr-extract go test -run '^TestCompareAlgorithms$' -count=1 -v
+COMPARE_OSM="${OSR_DATA:?请设置路网抽取目录}" go test -run '^TestCompareAlgorithms$' -count=1 -v
 python3 tools/compare_http.py http://127.0.0.1:8500
 ```
 
-旧测试见[按扇区搜索](sectors.md)和[早期版本](previous.md)。旧命令需切回对应版本。
+[按扇区搜索](sectors.md)和[早期截断实验](previous.md)仅供历史对照。表中旧版本号用于识别测量批次，公开仓库不含这些版本。
 
-上线后通过 SUSE 地图入口 重跑 compare_http.py，默认版 3、10、50 公里分别为 11.09、26.43、116.03 毫秒，含局域网与 Vite 代理。见[逐次记录](suse-lan.txt)。[中间版本并行度测试](local-rounds.csv)比较早期邻接表实现，18511、18514、18518 对应 1、4、8 个截断协程，未包含最终的分桶优化。
+上线后通过 SUSE 地图入口重跑 `compare_http.py`，默认版 3、10、50 公里分别为 11.09、26.43、116.03 毫秒，含局域网与 Vite 代理。见[逐次记录](suse-lan.txt)。[中间版本并行度测试](local-rounds.csv)比较早期邻接表实现，18511、18514、18518 对应 1、4、8 个截断协程，未包含最终的分桶优化。
