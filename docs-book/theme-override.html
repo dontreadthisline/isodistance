@@ -83,6 +83,13 @@ code span.kw { color: var(--ia-accent-deep) !important; }
   #quarto-content > #quarto-sidebar-glass {
     max-width: 55rem !important;
   }
+
+  /* 展开目录时，给伸入正文的 16px 把手留出间距。 */
+  body:not(.gen-reading) #quarto-content > main.content,
+  body:not(.gen-reading) #quarto-content > .page-navigation {
+    box-sizing: border-box;
+    padding-inline: 24px;
+  }
 }
 
 /* ---- 页脚 ---- */
