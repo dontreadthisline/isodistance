@@ -1,5 +1,7 @@
 # 骑行等距线 · isodistance
 
+从北京 (116.42, 39.93) 出发，骑满三公里，逐边检查得到 181 个位置。每五度选一个目的地，沿最短路截断，得到 23 个。两份实算点集可在[卷首图](https://dontreadthisline.github.io/isodistance/)叠加查看。
+
 给定 WGS84 起点和 0–50,000 米的距离，返回沿 OpenStreetMap 骑行路网达到指定**最短路程**的位置，可选返回道路缓冲区。只依赖 Go 标准库。当前部署使用 Linux x86-64、Go 1.22+ 和 py-osr 格式 v1 的中国路网。
 
 [阅读《骑到第三公里》](https://dontreadthisline.github.io/isodistance/) · [四种算法推导](docs/bike-isodistance-algorithms.md) · [实验记录](benchmarks/README.md) · [路网抽取程序](https://github.com/dontreadthisline/py-osr)

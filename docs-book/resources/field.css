@@ -1,0 +1,18 @@
+.field{--pine:#096456;--clay:#b64420;--ink:#273b40;font:16px/1.65 system-ui,sans-serif;color:var(--ink);border-block:1px solid #97b3a9;padding:1rem 0;margin:1.5rem auto 2rem;text-align:left;max-width:780px}
+.field .plate{display:flex;align-items:center;gap:.8em;color:var(--pine);font-size:.86rem;font-weight:600;letter-spacing:.06em}
+.field .plate:before{content:"";width:24px;border-top:3px solid}
+.field svg{width:100%;display:block;max-height:420px;margin:.65rem auto;background:#f5f4ed;border-radius:3px;color:var(--ink);font-size:15px;font-family:system-ui,sans-serif}
+.field .knobs{display:flex;gap:.5em 1.3em;align-items:center;flex-wrap:wrap;margin:.75rem 0}
+.field label{display:flex;gap:.5em;align-items:center;margin:0;font-size:.92rem}
+.field input,.field select{accent-color:var(--pine);max-width:36vw}
+.field select{font:inherit;background:transparent;color:var(--pine);border:1px solid #819d91;padding:2px 6px;border-radius:3px}
+.field output{display:block;font-size:.95rem;line-height:1.8;font-variant-numeric:tabular-nums}
+.field b{color:var(--clay)}
+.field small{display:block;margin-top:.5em;font-size:.8rem;color:#48615c}
+.field a{color:inherit;text-decoration:underline}
+@media(max-width:600px){.field svg{font-size:17px}.field{margin:1.1em 0}}
+main .math.display{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.25em 0}
+main .math.display .katex-display{width:max-content;min-width:100%;margin:.4rem auto}
+.scrolling-table{overflow-x:auto;max-width:100%;padding-bottom:.4rem;margin-bottom:1rem}
+.scrolling-table table{min-width:36rem;font-variant-numeric:tabular-nums}
+.scrolling-table th:first-child,.scrolling-table td:first-child{position:sticky;left:0;background:#faf9f6}

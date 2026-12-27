@@ -124,28 +124,35 @@ footer .sp { margin-left: auto; font-family: var(--kai); color: var(--faint); }
 .on .rise.d1 { transition-delay: .12s; }
 .on .rise.d2 { transition-delay: .24s; }
 @media(max-width:620px){.chap .d,nav .links a:last-child{display:none}.chap{gap:8px}.chap .t{font-size:16px}.hero .cta{margin-top:28px}.hero .thesis{margin-top:20px}.chapters{padding:55px 20px}.screen{padding-top:78px}}
+
+.folio{display:grid;grid-template-columns:1fr 1.14fr;gap:48px;align-items:center;padding:105px 32px 56px}
+.folio h1{font:500 clamp(32px,4.3vw,58px)/1.5 var(--kai);margin:20px 0}
+.folio .tag{font:13px var(--mono);letter-spacing:.12em;color:var(--accent)}
+.folio p{font:18px/2 var(--serif);margin-bottom:24px}
+.folio .field{width:100%;min-width:0;margin:0}
+.folio .jump{display:flex;flex-wrap:wrap;gap:18px}
+.chapters{padding:64px 24px}.chap .d{color:var(--dim)}
+@media(max-width:840px){.folio{grid-template-columns:1fr;gap:26px;padding:85px 20px 0}.folio h1{margin:10px 0}.folio p{font-size:16px}.folio .field svg{max-height:330px}}
 </style>
+<link rel="stylesheet" href="resources/field.css">
+<script defer src="resources/ride.js"></script>
+<script defer src="resources/field.js"></script>
 </head>
 <body>
-<nav><div class="bar"><a class="brand" href="./">骑到<b>第三公里</b></a><div class="links"><a href="book.html">设计之书</a><a href="#chapters">目录</a><a href="https://github.com/dontreadthisline/isodistance">源码</a></div></div></nav>
-<section class="screen"><div class="wrap hero">
-<div class="kicker">BIKE · ISO · DISTANCE</div>
-<h1>骑到<span class="fade">第</span>三公里</h1>
-<p class="sub">沿着路网，寻找离起点同样远的地方</p>
-<svg viewBox="0 0 620 150" role="img" aria-label="从一个起点出发，三条骑行路线在不同位置达到相同里程" style="width:100%;max-width:620px;display:block;margin:22px auto 0">
-<g fill="none" stroke="#0e6b5c" stroke-opacity=".2" stroke-width="1.4"><path d="M18 43H602M18 80H602M18 117H602M66 5V140M154 5V140M246 5V140M334 5V140M426 5V140M514 5V140M574 5V140"/></g>
-<path d="M255 -5Q250 55 298 88T335 155" fill="none" stroke="#c3dddf" stroke-width="17"/>
-<g fill="none" stroke="#0e6b5c" stroke-width="2.6" stroke-linejoin="round"><path d="M246 80H154V43H66V66M246 80H426V20M246 80V117H449"/></g>
-<circle cx="246" cy="80" r="6" fill="#0e6b5c"/><g fill="#c2410c"><circle cx="66" cy="66" r="5"/><circle cx="426" cy="20" r="5"/><circle cx="449" cy="117" r="5"/></g>
-<g class="flow-label"><text x="202" y="70">起点</text><text x="78" y="69">3 km</text><text x="438" y="24">3 km</text><text x="459" y="109">3 km</text></g></svg>
-<div class="thesis">到河对岸的面包店，骑满<b>三公里</b>时会停在哪里？换个问法，从家出发，哪些地方最少要骑<span class="mark">三公里</span>才能到？沿一条路线可以回答前一个问题。要回答后一个，还得看看岔路、单行道和另一座桥。</div>
-<div class="cta"><a class="cta-link" href="book.html">读设计之书 <span class="arr">→</span></a><a class="cta-link" href="07-measure.html">比较四种算法 <span class="arr">→</span></a><a class="cta-link" href="08-api.html">查接口 <span class="arr">→</span></a></div>
-</div></section><section class="chapters wrap" id="chapters"><h2>骑行等距的八个问题</h2><p class="lead">isodistance · OpenStreetMap 骑行路网</p><div class="chap-list"><a href="01-graph.html"><div class="chap"><span class="no">第 1 章</span><span class="t">路口、折线与单行道</span><span class="d">有向图与折线</span></div></a>
-<a href="02-cut.html"><div class="chap"><span class="no">第 2 章</span><span class="t">两头都能进的路</span><span class="d">反向校验</span></div></a>
-<a href="03-radial.html"><div class="chap"><span class="no">第 3 章</span><span class="t">沿着 72 个方向出发</span><span class="d">逐点 A*</span></div></a>
-<a href="04-shared.html"><div class="chap"><span class="no">第 4 章</span><span class="t">把一次搜索留给下一个目标</span><span class="d">增量 Dijkstra</span></div></a>
-<a href="05-full.html"><div class="chap"><span class="no">第 5 章</span><span class="t">搜索到哪一步可以停</span><span class="d">限距搜索与缓冲区</span></div></a>
-<a href="06-bucket.html"><div class="chap"><span class="no">第 6 章</span><span class="t">把里程表分成一格一格</span><span class="d">分桶优先队列</span></div></a>
-<a href="07-measure.html"><div class="chap"><span class="no">第 7 章</span><span class="t">同一张路网，四份答案</span><span class="d">覆盖与误差</span></div></a>
-<a href="08-api.html"><div class="chap"><span class="no">第 8 章</span><span class="t">从一个坐标读出结果</span><span class="d">GeoJSON 接口</span></div></a>
-</div></section><footer><div class="wrap"><a href="../map/">返回地图</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><span class="sp">骑到第三公里</span></div></footer></body></html>
+<nav><div class="bar"><a class="brand" href="../map/">地图讲义</a><div class="links"><a href="book.html">序</a><a href="#chapters">目录</a><a href="https://github.com/dontreadthisline/isodistance">GitHub</a></div></div></nav>
+<main><section class="folio wrap"><div><div class="tag">ISODISTANCE　/　骑行路网八讲</div>
+<h1>骑到第三公里</h1>
+<p>在北京选一个街口，向四周各骑三公里。沿最短路逐段找，能找到 181 处落脚点。换成每隔五度选一个目的地，骑到第三公里就停，地图上只留下 23 个点。</p>
+<p>少掉的 158 个点，藏在哪些路上？</p>
+<div class="jump"><a class="cta-link" href="book.html">从街口出发 →</a><a class="cta-link" href="07-measure.html">量一量漏点 →</a></div></div>
+<div class="field" data-lab="intro"><div class="plate">卷首图　直线圆内的路网截点</div></div></section>
+<section class="chapters wrap" id="chapters"><h2>目录</h2><div class="chap-list">
+<a href="01-graph.html"><div class="chap"><span class="no">01</span><span class="t">一条街有两种长度</span><span class="d">折线与路口</span></div></a>
+<a href="02-cut.html"><div class="chap"><span class="no">02</span><span class="t">一百米的街，两个入口</span><span class="d">距离函数的下包络</span></div></a>
+<a href="03-radial.html"><div class="chap"><span class="no">03</span><span class="t">圆周选点与逐路截断</span><span class="d">逐点 A* 与补角</span></div></a>
+<a href="04-shared.html"><div class="chap"><span class="no">04</span><span class="t">为下一家店保留队列</span><span class="d">可暂停的单源搜索</span></div></a>
+<a href="05-full.html"><div class="chap"><span class="no">05</span><span class="t">死胡同里的第三公里</span><span class="d">限距扩展与缓冲区</span></div></a>
+<a href="06-bucket.html"><div class="chap"><span class="no">06</span><span class="t">十六米一格的优先队列</span><span class="d">单调队列与误差</span></div></a>
+<a href="07-measure.html"><div class="chap"><span class="no">07</span><span class="t">两把尺量一张图</span><span class="d">三城实测与覆盖率</span></div></a>
+<a href="08-api.html"><div class="chap"><span class="no">08</span><span class="t">在本机重做第三公里</span><span class="d">纸笔验算与 HTTP 实验</span></div></a>
+</div></section></main><footer><div class="wrap"><a href="../map/">返回地图</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><span class="sp">骑到第三公里</span></div></footer></body></html>

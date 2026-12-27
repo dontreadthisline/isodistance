@@ -1,28 +1,109 @@
-# 从一个坐标读出结果
+# 在本机重做第三公里
 
-向运行中的服务发送一次北京 3 公里的骑行查询。经度在前，纬度在后，采用 WGS84 坐标。
+这堂实验有两份输入。第一份只有一条一百米长的街，刻意控制两端的距离；第二份是北京的真实骑行路网。小图上应先用纸笔写出期望值，实图上再比较算法。这样，一旦数目不对，就知道该先查哪一层。
 
-```bash
-curl -fsS http://127.0.0.1:8500/api/isodistance \
-  -H 'Content-Type: application/json' \
-  -d '{"lng":116.42,"lat":39.93,"distance_m":3000,"algorithm":"bucket","angle_deg":5}'
+## 实验一　复核第二讲的四行数
+
+下面这段 Python 只用整数米枚举。它故意绕开第二讲求根的式子，每米站一个人，分别从两头报数，选小的一份。
+
+```python
+def street(r, one_way=False):
+    hits = []
+    for x in range(101):
+        west = 30 + x
+        east = 50 + 100 - x
+        d = west if one_way and x < 100 else min(west, east)
+        if d == r:
+            hits.append(x)
+    return hits
+
+assert [street(r) for r in (40, 70, 90, 95)] == [[10], [40, 80], [60], []]
+assert street(129, True) == [99]
+assert street(130, True) == []
 ```
 
-请求接受 0 到 50,000 米的里程，角度范围为 1° 到 45°。省略算法和角度时，按分桶搜索和 5° 处理。
+把最后两行对应到地图上。第 99 米只能从西口进，街尾本身可以从别的路到达。删掉 `x < 100` 这一条件重跑，最后一个断言会失败。逐米枚举只适合这个手选整数的例子，长度 99 米、两端等距时，峰顶会落在半米处。
 
-## 从起点读到边界
+在仓库根目录执行 `go test -run ^TestLectureStreet$ -v`，就能把同一组预算送进服务实际使用的 `clip`。测试把街放在赤道上，西口取经度零，东口的经度由一百米反求。为免单精度坐标把峰顶的重根挪开，东口借用双精度的临时端点；测试直接给它填入 50 米的距离标签。这里检查从西口进入的候选是否保留，东口的根由上面的逐米枚举另行核算。
 
-响应采用 GeoJSON FeatureCollection。先读 `center`，它标出匹配后的起点。原坐标离道路有多远，记录在 `metadata.snap_m` 中。这段偏移没有算进目标里程。
+## 实验二　从一份抽取文件启动
 
-再读 `boundary`。其中每个坐标都是本次求得的等距点。在 `bucket` 和 `full` 下，这是全量集合，`samples` 是按方位角选出的子集。在 `radial` 和 `shared` 下，只有圆周规划产生的那些点。若要知道中间有没有大片空缺，可以看 `max_gap_deg`。全量算法的这个值针对选出的子集。
+在 Linux 上准备 Go 1.22 或更新版本。把环境变量 `OSR_DATA` 指向同一批次的 py-osr v1 抽取目录。若只有 PBF，按[仓库的数据准备说明](https://github.com/dontreadthisline/isodistance#运行)先生成数组。不同日期的 OSM 会有道路增删；下文的固定数值仅供同快照复核。
 
-只有 `full` 还会返回道路缓冲区 `area` 和外圈 `outline`。若想把离散的路网截点连成示意线，可相对起点按方位排序后首尾相接。跨河的线段只说明两端在排序中相邻，不能据此判断两岸有桥。
+```bash
+go build -o isodistance .
+./isodistance -data "$OSR_DATA" -listen 127.0.0.1:8500 -workers 1
+```
 
-## 空结果有几种含义
+另开一个终端查询健康状态，确认返回的是骑行图，再发正式请求。坐标用 WGS84，经度在前。
 
-- 里程为零时，等距点与匹配起点重合。
-- 在 250 米内找不到可骑行道路时，返回 HTTP 422。此时还没有开始路网搜索。
-- 全量算法返回零个截点时，起点可能落在一小段孤立路网上，所有可达位置都比目标里程近。
-- 圆周算法没有截点时，还应查看 `round_sizes` 和 `stop_reason`。目标附近可能没有道路，或者实际可规划的路线都太短。
+```bash
+curl -fsS http://127.0.0.1:8500/api/isodistance/health
+curl -fsS http://127.0.0.1:8500/api/isodistance \
+  -H 'Content-Type: application/json' \
+  -d '{"lng":116.42,"lat":39.93,"distance_m":3000,"algorithm":"radial","angle_deg":5}'
+```
 
-[源代码与数据准备](https://github.com/dontreadthisline/isodistance)中列出了抽取路网、启动服务、独立校验与重复实验的命令。
+请求进入服务后先解码并校验，再申请并发名额。一个进程同时接受两次计算，第三次会得到 503。名额和 `-workers` 是两层限制。一次已接纳的请求依次经过坐标投影、搜索、截断归并和 GeoJSON 编码。距离表属于这一次查询，道路数组与预编译的出边表由整个进程共享。
+
+## 实验三　把四份结果放在一起
+
+下面程序可原样保存为 `compare.py`，在服务运行时执行。把点写成经纬度元组再放进集合，避免依赖返回顺序。可选图层为空时，服务可能省掉整项。
+
+```python
+import json
+from urllib.request import Request, urlopen
+from math import radians, sin, cos, asin, sqrt
+
+def query(algorithm, angle=5, radius=3000):
+    body = dict(lng=116.42, lat=39.93, distance_m=radius,
+                algorithm=algorithm, angle_deg=angle)
+    req = Request("http://127.0.0.1:8500/api/isodistance",
+                  json.dumps(body).encode(), {"Content-Type": "application/json"})
+    with urlopen(req, timeout=35) as response:
+        fc = json.load(response)
+    m = fc["metadata"]
+    layers = {f["properties"]["kind"]: f["geometry"]["coordinates"]
+              for f in fc["features"]}
+    pts = set(map(tuple, layers.get("boundary", [])))
+    assert len(pts) == m["point_count"]
+    print(algorithm, len(pts), m["round_sizes"], m["stop_reason"])
+    return pts
+
+def metres(p, q):
+    x, y = map(radians, p)
+    u, v = map(radians, q)
+    h = sin((v-y)/2)**2 + cos(y)*cos(v)*sin((u-x)/2)**2
+    return 12742017.6 * asin(sqrt(min(1, h)))
+
+ref = query("full")
+assert ref == query("bucket") == query("bucket", 15)
+for name in ("radial", "shared"):
+    pts = query(name)
+    covered = sum(any(metres(p, q) <= 300 for q in pts) for p in ref)
+    print("covered", covered, "/", len(ref))
+assert len(query("bucket", radius=0)) == 1
+```
+
+同一快照上，两种逐边方法各有 181 个点，另两种各有 23 个点，覆盖均为 121/181。修改角度后，`bucket` 的 `samples` 可以变化，`boundary` 仍应相同。若想画虚线，应从 `center` 取吸附后的起点，计算方位并按顺时针连线。接口本身把 `boundary` 按经纬度排序。
+
+## 实验四　重绘书中的图版
+
+```bash
+LECTURE_OUTPUT=docs-book/resources/ride.js go test -count=1 -run '^TestLecture$' -v
+./scripts/build-docs.sh
+```
+
+命令须在已导出 `OSR_DATA` 的仓库根目录运行，第二行还需要 Quarto。程序对一、二、三公里分别试五、十、十五、三十度，把相对起点的东西、南北偏移量写入静态文件。网页只在这十二次实算之间切换，调整覆盖半径时才在浏览器里重新计算邻近关系。书页不访问本机的路由服务。
+
+## 看到空白地图时
+
+| 观察到的值 | 下一步 |
+|:--|:--|
+| HTTP 400 | 核对字段拼写、经纬顺序、0 至 50,000 米与 1° 至 45° 的范围 |
+| HTTP 422 | 从原坐标向外 250 米没有匹配到合法道路，检查坐标系和抽取范围 |
+| HTTP 503 或 504 | 前者表示并发名额已满，后者表示计算被取消或超时 |
+| 只有 `center` | 检查预算、连通分量和单行方向；对于圆周算法，另看停止原因 |
+| `coverage_complete` 为假 | 选出的点仍有角度空缺，逐边搜索也可能如此 |
+
+想区分共同的实现错误和地图本身的断路，可按[独立校验说明](https://github.com/dontreadthisline/isodistance#独立校验)把小区域展开成逐折点的邻接表。校验器沿用服务匹配的起点。若争议就发生在起点究竟落在哪侧车道，先在原图上核对 `snapped` 和 `snap_m`，再去比两份距离表。
