@@ -3,8 +3,8 @@ project:
   output-dir: book
   resources: [resources, landing.html]
 book:
-  title: "骑到第三公里"
-  subtitle: "isodistance · 骑行路网的等距点"
+  title: "路网等距分析"
+  subtitle: "isodistance · 距离约束下的可达性计算"
   description: "从环路和单行道出发，推导等距点的判定条件，比较圆周选点、共享最短路树和限距搜索。"
   page-navigation: true
   chapters:

@@ -49,7 +49,7 @@ for(const el of document.querySelectorAll('.field')){
    if(D||show()!==2)for(const p of cuts)s+=dot(xy(p),5,'#fff')+dot(xy(p),3.7,D?ink:clay);
    render(372,s,D?'黑点周围各画半径 '+D()+' m 的圆。<b>'+n+' / '+all.length+'</b> 个参考点落在圆内，橙色为漏点。此处按米取整后用局部平面距离复算。':'蓝点为首轮目标。逐点 A* 得到 <b>'+cuts.length+'</b> 个橙点，逐边检查得到 <b>'+all.length+'</b> 个绿点。各轮尝试 '+sample.rounds.join('、')+' 个方向，最大空角 '+sample.gap+'°。'+(sample.stop==='no_progress'?'末轮没有新增截点。':'补角方向已试过。'))
   }
-  let credit=document.createElement('small');credit.innerHTML='北京 · 116.42° E，39.93° N · 本地实算，正北朝上 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>';el.append(credit)
+  if(type==='map'||type==='cover')el.insertAdjacentHTML('beforeend','<small><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></small>');
  }else if(type==='tree'){
   const step=control('进度',[[0,'目标甲'],[1,'改查乙'],[2,'展开 U'],[3,'确认乙']],0);
   draw=()=>{

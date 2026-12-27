@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>骑到第三公里 · isodistance</title>
-<meta name="description" content="从一条双向路出发，推导四种骑行等距算法。">
+<title>路网等距分析 · isodistance</title>
+<meta name="description" content="从配送与接驾的里程约束出发，分析有向路网中的可达范围和等距点。">
 <style>
 :root {
   --ink: #1c2b2d; --dim: #5f7072; --faint: #9aa8a9;
@@ -128,31 +128,42 @@ footer .sp { margin-left: auto; font-family: var(--kai); color: var(--faint); }
 .folio{display:grid;grid-template-columns:1fr 1.14fr;gap:48px;align-items:center;padding:105px 32px 56px}
 .folio h1{font:500 clamp(32px,4.3vw,58px)/1.5 var(--kai);margin:20px 0}
 .folio .tag{font:13px var(--mono);letter-spacing:.12em;color:var(--accent)}
-.folio p{font:18px/2 var(--serif);margin-bottom:24px}
+.folio p{text-wrap:pretty;font:18px/2 var(--serif);margin-bottom:24px}
 .folio .field{width:100%;min-width:0;margin:0}
 .folio .jump{display:flex;flex-wrap:wrap;gap:18px}
 .chapters{padding:64px 24px}.chap .d{color:var(--dim)}
 @media(max-width:840px){.folio{grid-template-columns:1fr;gap:26px;padding:85px 20px 0}.folio h1{margin:10px 0}.folio p{font-size:16px}.folio .field svg{max-height:330px}}
+.folio h1,.chap .t,nav .brand{font-family:var(--serif)}.folio h1{font-weight:650;letter-spacing:.035em}.folio figure{min-width:0}.folio figcaption{font:14px/1.8 var(--serif);color:var(--dim);margin:12px 10px}.folio svg{display:block;width:100%}.folio{gap:32px}.chap .t{font-weight:600}.chap .no{font-family:var(--mono)}@media(max-width:620px){.chap .t{font-size:15px}.folio p{margin-bottom:14px}.folio figure{max-width:460px;margin:auto}}
 </style>
 <link rel="stylesheet" href="resources/field.css">
-<script defer src="resources/ride.js"></script>
-<script defer src="resources/field.js"></script>
+
+
 </head>
 <body>
 <nav><div class="bar"><a class="brand" href="../map/">地图讲义</a><div class="links"><a href="book.html">序</a><a href="#chapters">目录</a><a href="https://github.com/dontreadthisline/isodistance">GitHub</a></div></div></nav>
-<main><section class="folio wrap"><div><div class="tag">ISODISTANCE　/　骑行路网八讲</div>
-<h1>骑到第三公里</h1>
-<p>在北京选一个街口，向四周各骑三公里。沿最短路逐段找，能找到 181 处落脚点。换成每隔五度选一个目的地，骑到第三公里就停，地图上只留下 23 个点。</p>
-<p>少掉的 158 个点，藏在哪些路上？</p>
-<div class="jump"><a class="cta-link" href="book.html">从街口出发 →</a><a class="cta-link" href="07-measure.html">量一量漏点 →</a></div></div>
-<div class="field" data-lab="intro"><div class="plate">卷首图　直线圆内的路网截点</div></div></section>
+<main><section class="folio wrap"><div><div class="tag">ISODISTANCE　/　算法与系统设计</div>
+<h1>路网等距分析</h1>
+<p>餐馆配送里程上限为 3 公里。隔河的小区需要绕行过桥，沿街更远的住户却能收到餐。哪些道路在配送范围内？</p>
+<p>网约车平台按接驾里程筛选司机时，车辆从各处驶向同一上车点。遇到单行道，查询方向就会影响结果。</p>
+<div class="jump"><a class="cta-link" href="book.html">问题定义 →</a><a class="cta-link" href="07-measure.html">实验结果 →</a></div></div>
+<figure><svg viewBox="0 0 460 320" role="img" aria-labelledby="distance-title">
+<title id="distance-title">配送示例。餐馆到河对岸的甲需绕行 3.4 公里，到同侧乙为 2.8 公里。</title>
+<rect x="1" y="1" width="458" height="318" rx="3" fill="#f5f2e8" stroke="#d7ceb9"/>
+<path d="M255 1V319" stroke="#c6dce1" stroke-width="58"/>
+<g fill="none" stroke="#d8d3c7" stroke-width="2"><path d="M20 54H210M20 115H210M20 184H210M20 252H211M300 54H440M300 115H440M300 184H440M300 252H440M48 22V285M170 22V285M360 22V285M415 22V285"/></g>
+<path d="M170 184H360" stroke="#736553" stroke-dasharray="3 5" fill="none"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M170 184V54H360V184" stroke="#b1472c" stroke-width="4"/><path d="M170 184H48V252" stroke="#166b54" stroke-width="4"/></g>
+<g font-size="15" fill="#352e23" text-anchor="middle"><text x="256" y="34">桥</text><text x="256" y="85" fill="#a03320">绕行 3.4 km</text><text x="260" y="167">直线 0.6 km</text><text x="170" y="213">餐馆</text><text x="360" y="212">甲 · 超出范围</text><text x="106" y="237" fill="#166b54">2.8 km</text><text x="90" y="280">乙 · 可以送达</text><text x="255" y="280" fill="#446779">河</text></g>
+<circle cx="170" cy="184" r="7" fill="#302f28"/><circle cx="360" cy="184" r="6" fill="#b1472c"/><circle cx="48" cy="252" r="6" fill="#166b54"/>
+</svg><figcaption>配送里程上限为 3 km。图中标注的是示例距离，线段未按比例绘制。</figcaption></figure>
+</section>
 <section class="chapters wrap" id="chapters"><h2>目录</h2><div class="chap-list">
-<a href="01-graph.html"><div class="chap"><span class="no">01</span><span class="t">一条街有两种长度</span><span class="d">折线与路口</span></div></a>
-<a href="02-cut.html"><div class="chap"><span class="no">02</span><span class="t">一百米的街，两个入口</span><span class="d">距离函数的下包络</span></div></a>
-<a href="03-radial.html"><div class="chap"><span class="no">03</span><span class="t">圆周选点与逐路截断</span><span class="d">逐点 A* 与补角</span></div></a>
-<a href="04-shared.html"><div class="chap"><span class="no">04</span><span class="t">为下一家店保留队列</span><span class="d">可暂停的单源搜索</span></div></a>
-<a href="05-full.html"><div class="chap"><span class="no">05</span><span class="t">死胡同里的第三公里</span><span class="d">限距扩展与缓冲区</span></div></a>
-<a href="06-bucket.html"><div class="chap"><span class="no">06</span><span class="t">十六米一格的优先队列</span><span class="d">单调队列与误差</span></div></a>
-<a href="07-measure.html"><div class="chap"><span class="no">07</span><span class="t">两把尺量一张图</span><span class="d">三城实测与覆盖率</span></div></a>
-<a href="08-api.html"><div class="chap"><span class="no">08</span><span class="t">在本机重做第三公里</span><span class="d">纸笔验算与 HTTP 实验</span></div></a>
-</div></section></main><footer><div class="wrap"><a href="../map/">返回地图</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><span class="sp">骑到第三公里</span></div></footer></body></html>
+<a href="01-graph.html"><div class="chap"><span class="no">01</span><span class="t">有向路网建模与里程坐标</span><span class="d">拓扑与几何</span></div></a>
+<a href="02-cut.html"><div class="chap"><span class="no">02</span><span class="t">路段距离函数与等距点求解</span><span class="d">双向边与单向边</span></div></a>
+<a href="03-radial.html"><div class="chap"><span class="no">03</span><span class="t">径向采样与逐目标 A* 搜索</span><span class="d">路径截断与迭代终止</span></div></a>
+<a href="04-shared.html"><div class="chap"><span class="no">04</span><span class="t">多目标查询与单源搜索复用</span><span class="d">暂停与恢复条件</span></div></a>
+<a href="05-full.html"><div class="chap"><span class="no">05</span><span class="t">限距最短路搜索与边界提取</span><span class="d">可达路段与缓冲区</span></div></a>
+<a href="06-bucket.html"><div class="chap"><span class="no">06</span><span class="t">分桶优先队列与搜索复杂度</span><span class="d">桶内排序与数值精度</span></div></a>
+<a href="07-measure.html"><div class="chap"><span class="no">07</span><span class="t">覆盖率、位置误差与性能评估</span><span class="d">三城路网对照实验</span></div></a>
+<a href="08-api.html"><div class="chap"><span class="no">08</span><span class="t">服务架构与实验复现</span><span class="d">并发控制与 HTTP 接口</span></div></a>
+</div></section></main><footer><div class="wrap"><a href="../map/">返回地图</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><span class="sp">路网等距分析</span></div></footer></body></html>
