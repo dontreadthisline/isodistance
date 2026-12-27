@@ -8,11 +8,39 @@
 .field select{font:inherit;background:transparent;color:var(--pine);border:1px solid #819d91;padding:2px 6px;border-radius:3px}
 .field output{display:block;font-size:.95rem;line-height:1.8;font-variant-numeric:tabular-nums}
 .field b{color:var(--clay)}
-.field small{display:block;margin-top:.5em;font-size:.8rem;color:#48615c}
-.field a{color:inherit;text-decoration:underline}
 @media(max-width:600px){.field svg{font-size:17px}.field{margin:1.1em 0}}
 main .math.display{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.25em 0}
 main .math.display .katex-display{width:max-content;min-width:100%;margin:.4rem auto}
 .scrolling-table{overflow-x:auto;max-width:100%;padding-bottom:.4rem;margin-bottom:1rem}
 .scrolling-table table{min-width:36rem;font-variant-numeric:tabular-nums}
 .scrolling-table th:first-child,.scrolling-table td:first-child{position:sticky;left:0;background:#faf9f6}
+.field .plate,.state-flow figcaption{
+  font:600 .95rem/1.7 var(--gen-font-serif,serif);
+  color:var(--pine,#096456);letter-spacing:.025em
+}
+.field .plate:before{border-width:1px}
+.field output{font-family:var(--gen-font-serif,serif)}
+.state-flow{max-width:630px;margin:1.6rem auto;border-block:1px solid #97b3a9;padding:1rem 0}
+.state-flow svg{display:block;width:100%;background:#f5f4ed;font-family:system-ui,sans-serif}
+.state-flow figcaption{margin:.7rem 0 0;text-align:left;font-weight:400}
+@media(max-width:600px){
+  main.content table{font-size:.87rem}
+  main.content :is(td,th){padding:.45em .32em}
+  .field select{max-width:48vw}
+  .state-flow svg text{font-size:16px}
+}
+#quarto-sidebar .sidebar-item-text .menu-text{
+  display:flex;align-items:baseline;gap:.5rem;
+  font-size:.87rem;line-height:1.5;font-family:var(--gen-font-serif)
+}
+#quarto-sidebar .chapter-number{color:var(--ia-accent);font-variant-numeric:tabular-nums}
+#quarto-sidebar .chapter-title,.field .plate,h1.title,h2{text-wrap:balance}
+#TOC .nav-link.active{color:var(--ia-accent)!important;border-left-color:var(--ia-accent)!important}
+.field output b{white-space:nowrap}
+@media(max-width:600px){
+  .math.display .katex{font-size:1em}
+  main.content pre:not(.sourceCode){padding:.65rem .55rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  main.content pre:not(.sourceCode) code{white-space:pre-wrap;overflow-wrap:anywhere}
+  .quarto-page-breadcrumbs .breadcrumb{font-size:.84rem}
+  main.content h1.title{font-size:1.45rem}
+}

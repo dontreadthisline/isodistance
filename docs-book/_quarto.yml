@@ -1,3 +1,4 @@
+lang: zh-CN
 project:
   type: book
   output-dir: book
@@ -7,6 +8,8 @@ book:
   subtitle: "isodistance · 距离约束下的可达性计算"
   description: "从环路和单行道出发，推导等距点的判定条件，比较圆周选点、共享最短路树和限距搜索。"
   page-navigation: true
+  page-footer:
+    center: "[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)"
   chapters:
     - index.qmd
     - 01-graph.qmd
@@ -19,6 +22,7 @@ book:
     - 08-api.qmd
 format:
   indigo-atlas-html:
+    toc-title: "本章目录"
     code-copy: true
     include-in-header: [back-to-landing.html, theme-override.html]
     html-math-method:
