@@ -144,8 +144,8 @@ footer .sp { margin-left: auto; font-family: var(--kai); color: var(--faint); }
 <main><section class="folio wrap"><div><div class="tag">ISODISTANCE　/　算法与系统设计</div>
 <h1>路网等距分析</h1>
 <p>餐馆配送里程上限为 3 公里。隔河的小区需要绕行过桥，沿街更远的住户却能收到餐。哪些道路在配送范围内？</p>
-<p>网约车平台按接驾里程筛选司机时，车辆从各处驶向同一上车点。遇到单行道，查询方向就会影响结果。</p>
-<div class="jump"><a class="cta-link" href="book.html">问题定义 →</a><a class="cta-link" href="07-measure.html">实验结果 →</a></div></div>
+<p>在北京的一次骑行实验里，每隔 5° 选一个目的地，得到 23 个截点。逐街去找，得到 181 个。把两张图叠起来看，哪些路没被选中？</p>
+<div class="jump"><a class="cta-link" href="book.html">叠加两张图 →</a><a class="cta-link" href="07-measure.html">实验结果 →</a></div></div>
 <figure><svg viewBox="0 0 460 320" role="img" aria-labelledby="distance-title">
 <title id="distance-title">配送示例。餐馆到河对岸的甲需绕行 3.4 公里，到同侧乙为 2.8 公里。</title>
 <rect x="1" y="1" width="458" height="318" rx="3" fill="#f5f2e8" stroke="#d7ceb9"/>
@@ -158,12 +158,12 @@ footer .sp { margin-left: auto; font-family: var(--kai); color: var(--faint); }
 </svg><figcaption>配送里程上限为 3 km。图中标注的是示例距离，线段未按比例绘制。</figcaption></figure>
 </section>
 <section class="chapters wrap" id="chapters"><h2>目录</h2><div class="chap-list">
-<a href="01-graph.html"><div class="chap"><span class="no">01</span><span class="t">有向路网建模与里程坐标</span><span class="d">拓扑与几何</span></div></a>
-<a href="02-cut.html"><div class="chap"><span class="no">02</span><span class="t">路段距离函数与等距点求解</span><span class="d">双向边与单向边</span></div></a>
-<a href="03-radial.html"><div class="chap"><span class="no">03</span><span class="t">径向采样与逐目标 A* 搜索</span><span class="d">路径截断与迭代终止</span></div></a>
-<a href="04-shared.html"><div class="chap"><span class="no">04</span><span class="t">多目标查询与单源搜索复用</span><span class="d">暂停与恢复条件</span></div></a>
-<a href="05-full.html"><div class="chap"><span class="no">05</span><span class="t">限距最短路搜索与边界提取</span><span class="d">可达路段与缓冲区</span></div></a>
-<a href="06-bucket.html"><div class="chap"><span class="no">06</span><span class="t">分桶优先队列与搜索复杂度</span><span class="d">桶内排序与数值精度</span></div></a>
-<a href="07-measure.html"><div class="chap"><span class="no">07</span><span class="t">覆盖率、位置误差与性能评估</span><span class="d">三城路网对照实验</span></div></a>
-<a href="08-api.html"><div class="chap"><span class="no">08</span><span class="t">服务架构与实验复现</span><span class="d">并发控制与 HTTP 接口</span></div></a>
+<a href="01-graph.html"><div class="chap"><span class="no">01</span><span class="t">弯道上的第一百三十米</span><span class="d">拓扑与几何</span></div></a>
+<a href="02-cut.html"><div class="chap"><span class="no">02</span><span class="t">骑满了里程，为什么这个点还得删</span><span class="d">双向边与单向边</span></div></a>
+<a href="03-radial.html"><div class="chap"><span class="no">03</span><span class="t">九十三个方向，二十三个截点</span><span class="d">路径截断与迭代终止</span></div></a>
+<a href="04-shared.html"><div class="chap"><span class="no">04</span><span class="t">过同一座桥的路线能共算多少</span><span class="d">暂停与恢复条件</span></div></a>
+<a href="05-full.html"><div class="chap"><span class="no">05</span><span class="t">圆周看不见的死胡同</span><span class="d">可达路段与缓冲区</span></div></a>
+<a href="06-bucket.html"><div class="chap"><span class="no">06</span><span class="t">每十六米分一桶，距离还准吗</span><span class="d">桶内排序与数值精度</span></div></a>
+<a href="07-measure.html"><div class="chap"><span class="no">07</span><span class="t">二十三个点能覆盖多少参考点</span><span class="d">三城路网对照实验</span></div></a>
+<a href="08-api.html"><div class="chap"><span class="no">08</span><span class="t">从一条街复算到整张路网</span><span class="d">并发控制与 HTTP 接口</span></div></a>
 </div></section></main><footer><div class="wrap"><a href="../map/">返回地图</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><span class="sp">路网等距分析</span></div></footer></body></html>
