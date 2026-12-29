@@ -11,14 +11,14 @@ book:
   chapters:
     - index.qmd
     - problem.qmd
-    - architecture.qmd
-    - 01-graph.qmd
     - 02-cut.qmd
+    - 01-graph.qmd
     - algorithms.qmd
     - 03-radial.qmd
     - 04-shared.qmd
     - 05-full.qmd
     - 06-bucket.qmd
+    - architecture.qmd
     - 08-api.qmd
     - 07-measure.qmd
 format:

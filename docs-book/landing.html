@@ -143,9 +143,9 @@ footer .sp { margin-left: auto; font-family: var(--kai); color: var(--faint); }
 <nav><div class="bar"><a class="brand" href="../map/">地图讲义</a><div class="links"><a href="book.html">概述</a><a href="#chapters">目录</a><a href="https://github.com/dontreadthisline/isodistance">GitHub</a></div></div></nav>
 <main><section class="folio wrap"><div><div class="tag">ISODISTANCE　/　算法与系统设计</div>
 <h1>路网等距分析</h1>
-<p>给定一个起点和一段里程，求路网上最短距离恰好等于这段里程的所有位置。答案可能落在路口，也可能落在两条街之间的一段弯道上。</p>
-<p>从有向路网的表示出发，推导路段上的距离函数，比较径向采样与逐边搜索，并分析四种实现的精度和开销。</p>
-<div class="jump"><a class="cta-link" href="book.html">阅读概述 →</a><a class="cta-link" href="architecture.html">系统架构 →</a><a class="cta-link" href="algorithms.html">算法比较 →</a></div></div>
+<p>沿道路行进 3 公里，可以到达许多位置。哪些位置即使走最短路线，也恰好需要 3 公里？</p>
+<p>从有限的地图节点出发，求连续道路上的等距点。先推导精确解，再比较径向采样和逐边搜索，最后讨论查询服务的实现。</p>
+<div class="jump"><a class="cta-link" href="book.html">阅读概述 →</a><a class="cta-link" href="02-cut.html">精确求解 →</a><a class="cta-link" href="algorithms.html">算法比较 →</a></div></div>
 <figure><svg viewBox="0 0 460 320" role="img" aria-labelledby="distance-title">
 <title id="distance-title">配送示例。餐馆到河对岸的甲需绕行 3.4 公里，到同侧乙为 2.8 公里。</title>
 <rect x="1" y="1" width="458" height="318" rx="3" fill="#f5f2e8" stroke="#d7ceb9"/>
@@ -158,15 +158,15 @@ footer .sp { margin-left: auto; font-family: var(--kai); color: var(--faint); }
 </svg><figcaption>配送上限为 3 公里。甲距餐馆仅 600 米，过桥却需骑行 3.4 公里。乙沿路 2.8 公里，可达。示意图未按比例绘制。</figcaption></figure>
 </section>
 <section class="chapters wrap" id="chapters"><h2>目录</h2><div class="chap-list">
-<a href="problem.html"><div class="chap"><span class="no">01</span><span class="t">问题定义与查询语义</span><span class="d">路网距离、可达集与等距集</span></div></a>
-<a href="architecture.html"><div class="chap"><span class="no">02</span><span class="t">系统架构</span><span class="d">数据组织与查询流程</span></div></a>
-<a href="01-graph.html"><div class="chap"><span class="no">03</span><span class="t">路网数据模型</span><span class="d">拓扑、折线与道路匹配</span></div></a>
-<a href="02-cut.html"><div class="chap"><span class="no">04</span><span class="t">等距点的数学模型</span><span class="d">路段距离函数与有效解</span></div></a>
-<a href="algorithms.html"><div class="chap"><span class="no">05</span><span class="t">算法设计与比较</span><span class="d">采样与逐边枚举</span></div></a>
-<a href="03-radial.html"><div class="chap"><span class="no">06</span><span class="t">径向采样与逐目标搜索</span><span class="d">A*、路径截断与方向细分</span></div></a>
-<a href="04-shared.html"><div class="chap"><span class="no">07</span><span class="t">多目标搜索与状态复用</span><span class="d">共享最短路树与暂停条件</span></div></a>
-<a href="05-full.html"><div class="chap"><span class="no">08</span><span class="t">限距搜索与边界提取</span><span class="d">候选路段、截点与缓冲区</span></div></a>
-<a href="06-bucket.html"><div class="chap"><span class="no">09</span><span class="t">分桶优先队列</span><span class="d">桶内排序与时间复杂度</span></div></a>
+<a href="problem.html"><div class="chap"><span class="no">01</span><span class="t">路网距离与等距集</span><span class="d">离散节点与连续道路</span></div></a>
+<a href="02-cut.html"><div class="chap"><span class="no">02</span><span class="t">路段方程与精确求解</span><span class="d">解析解、枚举与完整性</span></div></a>
+<a href="01-graph.html"><div class="chap"><span class="no">03</span><span class="t">从 OSM 数据构建路网</span><span class="d">节点引用、拓扑与几何</span></div></a>
+<a href="algorithms.html"><div class="chap"><span class="no">04</span><span class="t">从精确枚举到查询算法</span><span class="d">候选范围与计算代价</span></div></a>
+<a href="03-radial.html"><div class="chap"><span class="no">05</span><span class="t">径向采样与逐目标搜索</span><span class="d">A* 与方向细分</span></div></a>
+<a href="04-shared.html"><div class="chap"><span class="no">06</span><span class="t">多目标搜索与状态复用</span><span class="d">共享最短路树与暂停条件</span></div></a>
+<a href="05-full.html"><div class="chap"><span class="no">07</span><span class="t">限距搜索与边界提取</span><span class="d">候选校验与缓冲区</span></div></a>
+<a href="06-bucket.html"><div class="chap"><span class="no">08</span><span class="t">分桶优先队列</span><span class="d">桶内排序与时间复杂度</span></div></a>
+<a href="architecture.html"><div class="chap"><span class="no">09</span><span class="t">查询服务的系统架构</span><span class="d">数据组织与并行边界</span></div></a>
 <a href="08-api.html"><div class="chap"><span class="no">10</span><span class="t">服务实现与接口</span><span class="d">内存、并发与结果验证</span></div></a>
 <a href="07-measure.html"><div class="chap"><span class="no">11</span><span class="t">算法评估与性能分析</span><span class="d">误差指标与三城实验</span></div></a>
 </div></section></main><footer><div class="wrap"><a href="../map/">返回地图</a><span class="sp">路网等距分析</span></div></footer></body></html>

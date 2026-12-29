@@ -1,4 +1,4 @@
-(()=>{
+document.addEventListener('DOMContentLoaded',()=>{
 const pine='#096456',clay='#b64420',ink='#273b40',fog='#abbcb6',blue='#455ca3';
 const line=(a,b,c=pine,w=2,d='')=>'<path d="M'+a+'L'+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'" fill="none"/>',
 dot=(p,r=4,c=clay)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+c+'"/>',
@@ -12,7 +12,10 @@ for(const el of document.querySelectorAll('.field')){
   l.append(name,q);controls.append(l);
   if(Array.isArray(values))for(const [id,text] of values)q.add(new Option(text,id));
   else Object.assign(q,{type:'range',...values});
-  q.value=v;return ()=>+q.value
+  q.value=v;
+  const read=()=>+q.value;
+  read.visible=on=>{l.style.display=on?'':'none'};
+  return read
  };
  const render=(h,s,t)=>{chart.innerHTML='<svg viewBox="0 0 480 '+h+'" role="img" aria-label="'+el.querySelector('.plate').textContent+'">'+s+'</svg>';out.innerHTML=t};
  let draw;
@@ -34,8 +37,9 @@ for(const el of document.querySelectorAll('.field')){
   const R=control('里程上限', [1,2,3].map(n=>[n*1000,n+' km']),3000);
   const A=control('首轮间隔',[5,10,15,30].map(n=>[n,n+'°']),5);
   const D=type==='cover'?control('容差 / 米',{min:0,max:600,step:25},300):null;
-  const show=D?null:control('图层',[[0,'叠加'],[1,'逐目标 A*'],[2,'逐边检查']],0);
+  const show=D?null:control('图层',[[0,'叠加'],[1,'径向采样'],[2,'逐边搜索']],0);
   draw=()=>{
+   A.visible(D||show()!==2);
    const r=R(),row=window.rideData[r],sample=row[A()],cuts=sample.cuts,all=row.all;
    const xy=([x,y])=>[240+x*163/r,188-y*163/r];
    let s=line([240,23],[240,353],fog,1)+line([77,188],[403,188],fog,1)+ring(240,188,163,ink)+dot([240,188],4,ink)+label(240,18,'北')+label(430,194,'东');
@@ -51,11 +55,12 @@ for(const el of document.querySelectorAll('.field')){
     no_progress:'末轮无新增截点',no_new_target:'待补方向均已尝试',
     covered:'最大间隔已满足阈值',round_limit:'已达八轮上限'
    };
-   const layers=['蓝色为首轮目标，橙色为逐目标截点，绿色为逐边参考点。','蓝色为首轮目标，橙色为逐目标截点。','绿色为逐边参考点，虚线圆表示大圆距离上限。'];
-   const summary='逐目标 A* 得到 <b>'+cuts.length+'</b> 个去重坐标，逐边搜索得到 <b>'+all.length+'</b> 个。';
+   const layers=['蓝色为首轮目标，橙色为径向采样截点，绿色为逐边参考点。','蓝色为首轮目标，橙色为径向采样截点。','绿色为逐边参考点，虚线圆表示大圆距离上限。'];
+   const radial='径向采样得到 <b>'+cuts.length+'</b> 个去重坐标。';
+   const full='逐边搜索得到 <b>'+all.length+'</b> 个去重坐标。';
    const rounds='各轮尝试方向数为 '+sample.rounds.join('、')+'，最大方位间隔 '+sample.gap.toFixed(2)+'°。'+reason[sample.stop]+'。';
    const coverage=D&&'黑点为采样结果，容差为 '+D()+' m。覆盖 <b>'+n+' / '+all.length+'</b>（'+(n/all.length*100).toFixed(2)+'%），橙色为未覆盖的 '+(all.length-n)+' 个参考点。按整数米平面坐标计算。';
-   render(372,s,D?coverage:layers[show()]+summary+(show()===2?'':rounds))
+   render(372,s,D?coverage:layers[show()]+(show()===2?full:radial+(show()===0?full:'')+rounds))
   }
  }else if(type==='tree'){
   const step=control('步骤',[[0,'确认甲'],[1,'切换至乙'],[2,'展开 U'],[3,'展开 W']],0);
@@ -89,7 +94,7 @@ for(const el of document.querySelectorAll('.field')){
    render(196,s,'桶宽 '+b+' m。'+['最小有效标签为 U 的 19.8 m。','U 已出队。到 V 的边长为 4 m。','V 的标签降到 23.8 m，30.1 m 的记录仍在队列中。','V 以 23.8 m 确定。下一条记录是已过期的 30.1 m。','查表丢弃 30.1 m 的旧记录，下一项为 W 的 32.5 m。'][k])
   }
  }else if(type==='walk'){
-  const R=control('沿路骑行 / 米',{min:0,max:200,step:1},130);
+  const R=control('沿路里程 / 米',{min:0,max:200,step:1},130);
   draw=()=>{
    let d=R(),p=[55+2*Math.min(d,50)+2*Math.max(0,d-150),235-2*Math.min(100,Math.max(0,d-50))];
    const pts=[[55,235],[155,235],[155,35],[255,35]];
@@ -108,4 +113,4 @@ for(const el of document.querySelectorAll('.field')){
  }
  if(draw){controls.addEventListener('input',draw);draw()}
 }
-})();
+});
