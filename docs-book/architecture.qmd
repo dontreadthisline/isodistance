@@ -1,0 +1,70 @@
+# 系统架构
+
+一张路网可以同时回答许多起点不同的查询。道路的连接关系、几何形状和骑行方向在加载后保持不变。从起点到路口的距离却随请求而变。服务把前一部分保存在进程共享的 `graph` 中，把后一部分交给每次查询独立创建的搜索对象。
+
+## 数据流
+
+```{=html}
+<figure class="iso-flow">
+<style>
+.iso-flow{margin:2em 0;line-height:1.65;text-align:center}
+.iso-flow .lane{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.iso-flow .stage{border:1px solid #708c8466;padding:.7em .3em;background:#708c8409}
+.iso-flow b,.iso-flow small{display:block}
+.iso-flow b{font-weight:600;font-size:1em}
+.iso-flow small{font-size:.84em}
+.iso-flow .fork{border-top:2px solid #357c71}
+.iso-flow .fork:last-child{border-top-color:#b47749}
+.iso-flow .down{height:1.7em;position:relative}
+.iso-flow .down:before{content:"";display:block;margin:auto;width:1px;height:100%;background:#718c85}
+.iso-flow .down:after{content:"";position:absolute;bottom:2px;left:50%;width:7px;height:7px;border:solid #718c85;border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg)}
+.iso-flow .pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:540px){.iso-flow .lane,.iso-flow .pair{gap:.4em}.iso-flow{font-size:14px}}
+</style>
+<div class="lane"><div class="stage"><b>共享路网</b><small>道路索引、邻接表、折线</small></div><div class="stage"><b>查询参数</b><small>经纬度、里程、算法、角度</small></div></div>
+<div class="pair"><div class="down"></div><div class="down"></div></div>
+<div class="stage"><b>道路匹配</b><small>匹配路段、投影坐标、可通行方向</small></div>
+<div class="pair"><div class="down"></div><div class="down"></div></div>
+<div class="lane">
+<div class="stage fork"><b>径向采样</b><small>radial / shared</small><small>圆周目标匹配</small><small>最短路径搜索</small><small>按里程截取路径</small></div>
+<div class="stage fork"><b>逐边搜索</b><small>full / bucket</small><small>限距扩展</small><small>候选路段收集</small><small>插值与反向校验</small></div>
+</div>
+<div class="pair"><div class="down"></div><div class="down"></div></div>
+<div class="stage"><b>GeoJSON 响应</b><small>匹配起点、去重截点、方位样本和统计信息</small><small>full 可另附道路缓冲区及其轮廓</small></div>
+<figcaption>图 2.1　查询执行路径。每次请求只进入一个搜索分支，两个分支都读取同一份路网。</figcaption>
+</figure>
+```
+
+图中有两种容易混淆的索引。输入是经纬度时，服务需要找到附近的道路。输入是一个路口编号时，搜索器需要找到允许驶出的路段。这两种访问方式分别决定了空间索引和邻接表的组织。
+
+## 路网加载与索引
+
+[graph.go](https://github.com/dontreadthisline/isodistance/blob/main/graph.go) 将预处理好的数组映射到进程地址空间。道路、路口和折线通过整数编号关联。加载时先核对数组长度和偏移表的末项，避免把不同规模的数据当成同一张图读取。
+
+`indexWays` 按道路包围盒建立空间索引。查询起点附近可能有许多道路，索引只负责缩小候选集合。`snap` 再逐段计算投影，检查骑行权限，选取距离合适的道路位置。直接取最近的路口会丢失起点到该路口之间的一段里程。
+
+[weights.go](https://github.com/dontreadthisline/isodistance/blob/main/weights.go) 中的 `prepareWeights` 按路由节点整理可通行的有向弧，预先计算弧长。扩展一个路口时，搜索器可以连续读取它的出边。弧长足以完成距离比较，只有需要定位截点或绘制道路时，才需要沿相应折线逐段处理。
+
+## 查询执行
+
+以 `distance_m = 3000`、`algorithm = bucket` 的请求为例。假设输入点与道路相距 12 米，投影点位于一条双向路段的内部，沿道路到两端的距离分别为 80 米和 120 米。
+
+1. [请求处理器](https://github.com/dontreadthisline/isodistance/blob/main/main.go)校验参数并申请查询名额。匹配成功后，响应中的 `snap_m` 记录 12 米。里程从投影点算起。
+2. [rangeSearch](https://github.com/dontreadthisline/isodistance/blob/main/search.go) 在当前请求中将投影点当作距离为零的虚拟起点。两个端点的初始候选距离分别为 80 米和 120 米。共享邻接表保持不变。
+3. 搜索器扩展可达节点，遇到可能用完剩余里程的路段时保存候选。此时从另一端进入该路段的最短距离还可能更新。
+4. 搜索结束后，[clip](https://github.com/dontreadthisline/isodistance/blob/main/clip.go) 沿候选折线插值，用最终距离表排除存在更短走法的截点。结果按坐标去重，交由处理器编码。
+
+如果把算法切换为 `radial`，前两步中的起点匹配仍然相同。随后服务会生成并匹配一批圆周目标，调用 [planner.route](https://github.com/dontreadthisline/isodistance/blob/main/radial.go) 搜索到各目标的路径。它只收集这些路径上的截点，不会再执行一次逐边补全。
+
+## 响应图层
+
+| 图层 | 生成方式 | 使用限制 |
+|:--|:--|:--|
+| `center` | 输入点在路网上的匹配位置 | 可能与输入经纬度不同 |
+| `boundary` | 当前算法找到的不同截点 | 径向方法可能遗漏路段，坐标顺序不表示道路连接关系 |
+| `samples` | 用于方位展示的点 | 方位间隔小不能证明每条路都被检查过 |
+| `area`、`outline` | `full` 将可达道路栅格化后提取的多边形及外轮廓 | 受栅格分辨率影响，不能据此判断入口可达性 |
+
+同一个 `boundary` 字段在四种实现里具有相同的几何类型，但完整性取决于算法。若客户端要显示逐边结果，应明确请求 `bucket` 或 `full`。若只需判断某个地址的配送资格，应在路网上检查到该地址入口的最短距离。
+
+[路网数据模型](01-graph.qmd)进一步说明图与折线怎样关联。[服务实现与接口](08-api.qmd)给出内存估算、并发限制和可运行的请求示例。

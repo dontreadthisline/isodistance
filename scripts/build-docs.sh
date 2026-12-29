@@ -54,8 +54,8 @@ PY
 # ---- 产物验证 ---------------------------------------------------------------
 # 注意: grep 无匹配返回 1，在 pipefail 下会静默杀掉脚本——必须 || true 兜住返回码
 pages=$({ ls book/*.html 2>/dev/null || true; } | wc -l | tr -d ' ')
-if [ "$pages" -lt 10 ]; then
-  echo "错误: 预期至少 10 个页面（落地 + book 首页 + 8 章），实际 $pages" >&2
+if [ "$pages" -lt 13 ]; then
+  echo "错误: 预期至少 13 个页面（落地 + book 首页 + 11 章），实际 $pages" >&2
   exit 1
 fi
 echo "页面数: $pages ✓（入口置换完成：/ 即落地页）"

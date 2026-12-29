@@ -6,20 +6,23 @@ project:
 book:
   title: "路网等距分析"
   subtitle: "isodistance · 距离约束下的可达性计算"
-  description: "从环路和单行道出发，推导等距点的判定条件，比较圆周选点、共享最短路树和限距搜索。"
+  description: "路网建模、等距点求解与骑行查询服务的实现。"
   page-navigation: true
   page-footer:
     center: "[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)"
   chapters:
     - index.qmd
+    - problem.qmd
+    - architecture.qmd
     - 01-graph.qmd
     - 02-cut.qmd
+    - algorithms.qmd
     - 03-radial.qmd
     - 04-shared.qmd
     - 05-full.qmd
     - 06-bucket.qmd
-    - 07-measure.qmd
     - 08-api.qmd
+    - 07-measure.qmd
 format:
   indigo-atlas-html:
     toc-title: "本章目录"

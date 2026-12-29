@@ -140,12 +140,12 @@ footer .sp { margin-left: auto; font-family: var(--kai); color: var(--faint); }
 
 </head>
 <body>
-<nav><div class="bar"><a class="brand" href="../map/">地图讲义</a><div class="links"><a href="book.html">序</a><a href="#chapters">目录</a><a href="https://github.com/dontreadthisline/isodistance">GitHub</a></div></div></nav>
+<nav><div class="bar"><a class="brand" href="../map/">地图讲义</a><div class="links"><a href="book.html">概述</a><a href="#chapters">目录</a><a href="https://github.com/dontreadthisline/isodistance">GitHub</a></div></div></nav>
 <main><section class="folio wrap"><div><div class="tag">ISODISTANCE　/　算法与系统设计</div>
 <h1>路网等距分析</h1>
-<p>餐馆配送里程上限为 3 公里。隔河的小区需要绕行过桥，沿街更远的住户却能收到餐。哪些道路在配送范围内？</p>
-<p>在北京的一次骑行实验里，每隔 5° 选一个目的地，得到 23 个截点。逐街去找，得到 181 个。把两张图叠起来看，哪些路没被选中？</p>
-<div class="jump"><a class="cta-link" href="book.html">叠加两张图 →</a><a class="cta-link" href="07-measure.html">实验结果 →</a></div></div>
+<p>给定一个起点和一段里程，求路网上最短距离恰好等于这段里程的所有位置。答案可能落在路口，也可能落在两条街之间的一段弯道上。</p>
+<p>从有向路网的表示出发，推导路段上的距离函数，比较径向采样与逐边搜索，并分析四种实现的精度和开销。</p>
+<div class="jump"><a class="cta-link" href="book.html">阅读概述 →</a><a class="cta-link" href="architecture.html">系统架构 →</a><a class="cta-link" href="algorithms.html">算法比较 →</a></div></div>
 <figure><svg viewBox="0 0 460 320" role="img" aria-labelledby="distance-title">
 <title id="distance-title">配送示例。餐馆到河对岸的甲需绕行 3.4 公里，到同侧乙为 2.8 公里。</title>
 <rect x="1" y="1" width="458" height="318" rx="3" fill="#f5f2e8" stroke="#d7ceb9"/>
@@ -155,15 +155,18 @@ footer .sp { margin-left: auto; font-family: var(--kai); color: var(--faint); }
 <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M170 184V54H360V184" stroke="#b1472c" stroke-width="4"/><path d="M170 184H48V252" stroke="#166b54" stroke-width="4"/></g>
 <g font-size="15" fill="#352e23" text-anchor="middle"><text x="256" y="34">桥</text><text x="256" y="85" fill="#a03320">绕行 3.4 km</text><text x="260" y="167">直线 0.6 km</text><text x="170" y="213">餐馆</text><text x="360" y="212">甲 · 超出范围</text><text x="106" y="237" fill="#166b54">2.8 km</text><text x="90" y="280">乙 · 可以送达</text><text x="255" y="280" fill="#446779">河</text></g>
 <circle cx="170" cy="184" r="7" fill="#302f28"/><circle cx="360" cy="184" r="6" fill="#b1472c"/><circle cx="48" cy="252" r="6" fill="#166b54"/>
-</svg><figcaption>配送里程上限为 3 km。图中标注的是示例距离，线段未按比例绘制。</figcaption></figure>
+</svg><figcaption>配送上限为 3 公里。甲距餐馆仅 600 米，过桥却需骑行 3.4 公里。乙沿路 2.8 公里，可达。示意图未按比例绘制。</figcaption></figure>
 </section>
 <section class="chapters wrap" id="chapters"><h2>目录</h2><div class="chap-list">
-<a href="01-graph.html"><div class="chap"><span class="no">01</span><span class="t">弯道上的第一百三十米</span><span class="d">拓扑与几何</span></div></a>
-<a href="02-cut.html"><div class="chap"><span class="no">02</span><span class="t">骑满了里程，为什么这个点还得删</span><span class="d">双向边与单向边</span></div></a>
-<a href="03-radial.html"><div class="chap"><span class="no">03</span><span class="t">九十三个方向，二十三个截点</span><span class="d">路径截断与迭代终止</span></div></a>
-<a href="04-shared.html"><div class="chap"><span class="no">04</span><span class="t">过同一座桥的路线能共算多少</span><span class="d">暂停与恢复条件</span></div></a>
-<a href="05-full.html"><div class="chap"><span class="no">05</span><span class="t">圆周看不见的死胡同</span><span class="d">可达路段与缓冲区</span></div></a>
-<a href="06-bucket.html"><div class="chap"><span class="no">06</span><span class="t">每十六米分一桶，距离还准吗</span><span class="d">桶内排序与数值精度</span></div></a>
-<a href="07-measure.html"><div class="chap"><span class="no">07</span><span class="t">二十三个点能覆盖多少参考点</span><span class="d">三城路网对照实验</span></div></a>
-<a href="08-api.html"><div class="chap"><span class="no">08</span><span class="t">从一条街复算到整张路网</span><span class="d">并发控制与 HTTP 接口</span></div></a>
+<a href="problem.html"><div class="chap"><span class="no">01</span><span class="t">问题定义与查询语义</span><span class="d">路网距离、可达集与等距集</span></div></a>
+<a href="architecture.html"><div class="chap"><span class="no">02</span><span class="t">系统架构</span><span class="d">数据组织与查询流程</span></div></a>
+<a href="01-graph.html"><div class="chap"><span class="no">03</span><span class="t">路网数据模型</span><span class="d">拓扑、折线与道路匹配</span></div></a>
+<a href="02-cut.html"><div class="chap"><span class="no">04</span><span class="t">等距点的数学模型</span><span class="d">路段距离函数与有效解</span></div></a>
+<a href="algorithms.html"><div class="chap"><span class="no">05</span><span class="t">算法设计与比较</span><span class="d">采样与逐边枚举</span></div></a>
+<a href="03-radial.html"><div class="chap"><span class="no">06</span><span class="t">径向采样与逐目标搜索</span><span class="d">A*、路径截断与方向细分</span></div></a>
+<a href="04-shared.html"><div class="chap"><span class="no">07</span><span class="t">多目标搜索与状态复用</span><span class="d">共享最短路树与暂停条件</span></div></a>
+<a href="05-full.html"><div class="chap"><span class="no">08</span><span class="t">限距搜索与边界提取</span><span class="d">候选路段、截点与缓冲区</span></div></a>
+<a href="06-bucket.html"><div class="chap"><span class="no">09</span><span class="t">分桶优先队列</span><span class="d">桶内排序与时间复杂度</span></div></a>
+<a href="08-api.html"><div class="chap"><span class="no">10</span><span class="t">服务实现与接口</span><span class="d">内存、并发与结果验证</span></div></a>
+<a href="07-measure.html"><div class="chap"><span class="no">11</span><span class="t">算法评估与性能分析</span><span class="d">误差指标与三城实验</span></div></a>
 </div></section></main><footer><div class="wrap"><a href="../map/">返回地图</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><span class="sp">路网等距分析</span></div></footer></body></html>
