@@ -8,8 +8,6 @@ book:
   subtitle: "isodistance · 距离约束下的可达性计算"
   description: "路网建模、等距点求解与骑行查询服务的实现。"
   page-navigation: true
-  page-footer:
-    center: "[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)"
   chapters:
     - index.qmd
     - problem.qmd
